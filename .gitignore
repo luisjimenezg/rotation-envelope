@@ -1,0 +1,6 @@
+node_modules/
+dist/
+# local copies written by npm run build
+/envolvente.html
+/help.html
+/help-screenshot.jpg

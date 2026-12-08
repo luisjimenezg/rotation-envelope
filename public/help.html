@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Rotation envelope · Help</title>
+<meta name="description" content="User guide of Rotation envelope, a small tool that trims a 2D part to the largest shape that can turn about a pivot without hitting its surroundings." />
+<meta property="og:title" content="Rotation envelope · Help" />
+<meta property="og:image" content="https://rotation-envelope.pages.dev/og-image.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" href="favicon.svg" type="image/svg+xml" />
+<script>
+  // theme and language follow the app (same localStorage keys); #en / #es in the URL wins
+  (function () {
+    var t = null, l = null;
+    try { t = localStorage.getItem('rotation-envelope:theme'); l = localStorage.getItem('rotation-envelope:lang'); } catch (e) {}
+    if (t !== 'dark' && t !== 'light') t = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    var h = location.hash.replace('#', '');
+    if (h === 'en' || h === 'es') l = h;
+    document.documentElement.dataset.theme = t;
+    document.documentElement.dataset.lang = l === 'es' ? 'es' : 'en';
+    document.documentElement.lang = document.documentElement.dataset.lang;
+  })();
+</script>
+<style>
+  :root { --bg: #f6f8fb; --panel: #fff; --ink: #1b2130; --ink2: #4c5466; --ink3: #7d8597; --line: #e1e6ee; --accent: #2457c5; --code: #eef2f8; --note: #eef4ff; color-scheme: light; }
+  :root[data-theme="dark"] { --bg: #0f131a; --panel: #161b24; --ink: #e3e7ef; --ink2: #aab2c2; --ink3: #7a8396; --line: #2a3240; --accent: #6d9bff; --code: #222a37; --note: #18233a; color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; font: 15px/1.6 Inter, system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: var(--bg); }
+  :root[data-lang="en"] [lang="es"], :root[data-lang="es"] [lang="en"] { display: none !important; }
+  header { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 12px; padding: 10px 24px; background: var(--panel); border-bottom: 1px solid var(--line); }
+  header .logo { color: var(--accent); }
+  header h1 { font-size: 17px; margin: 0; }
+  header .sp { flex: 1; }
+  header a.app, header button { font: inherit; font-size: 13px; padding: 5px 12px; border-radius: 7px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); text-decoration: none; cursor: pointer; }
+  header a.app { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .wrap { display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 32px; max-width: 1120px; margin: 0 auto; padding: 24px; }
+  nav { position: sticky; top: 72px; align-self: start; font-size: 13.5px; }
+  nav a { display: block; padding: 4px 8px; border-radius: 6px; color: var(--ink2); text-decoration: none; }
+  nav a:hover { background: var(--code); color: var(--ink); }
+  article { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 8px 36px 32px; min-width: 0; }
+  h2 { font-size: 21px; margin: 34px 0 8px; padding-top: 8px; border-top: 1px solid var(--line); scroll-margin-top: 70px; }
+  h2:first-of-type { border-top: none; }
+  h3 { font-size: 16px; margin: 20px 0 4px; }
+  p, li { color: var(--ink); }
+  .lead { font-size: 17px; color: var(--ink2); }
+  code, kbd { font: 13px ui-monospace, Consolas, monospace; background: var(--code); padding: 1px 5px; border-radius: 4px; }
+  pre { background: var(--code); padding: 10px 12px; border-radius: 8px; overflow: auto; font-size: 13px; }
+  .note { background: var(--note); border-left: 3px solid var(--accent); padding: 10px 14px; border-radius: 0 8px 8px 0; margin: 14px 0; }
+  img.shot { width: 100%; border: 1px solid var(--line); border-radius: 10px; margin: 10px 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; margin: 8px 0; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--ink2); font-weight: 600; }
+  .sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 4px; }
+  .foot { margin-top: 36px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 13px; color: var(--ink3); }
+  .foot a { color: var(--ink2); }
+  @media (max-width: 860px) { .wrap { grid-template-columns: 1fr; } nav { position: static; } article { padding: 4px 18px 24px; } }
+</style>
+</head>
+<body>
+<header>
+  <svg class="logo" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 3" opacity=".55"/><path d="M16 16 L27 11 A12 12 0 0 1 25 24 Z" fill="currentColor" opacity=".22"/><path d="M9 9h10l5 6v8H9z" fill="currentColor" opacity=".85" transform="rotate(-12 16 16)"/></svg>
+  <h1><span lang="en">Rotation envelope · Help</span><span lang="es">Envolvente de rotación · Ayuda</span></h1>
+  <div class="sp"></div>
+  <button id="lang" type="button"><span lang="en">Español</span><span lang="es">English</span></button>
+  <button id="theme" type="button"><span lang="en">Light / dark</span><span lang="es">Claro / oscuro</span></button>
+  <a class="app" id="back" href="./"><span lang="en">Open the app</span><span lang="es">Abrir la app</span></a>
+</header>
+
+<div class="wrap">
+<nav>
+  <div lang="en">
+    <a href="#what">What it does</a><a href="#start">Quick start</a><a href="#screen">The screen</a><a href="#rotation">Rotation</a>
+    <a href="#outline">Base outline</a><a href="#features">Internal features</a><a href="#constraints">Constraints</a><a href="#finishing">Finishing</a>
+    <a href="#results">Results</a><a href="#drawing">Drawing and measuring</a><a href="#files">Files: JSON and DXF</a><a href="#settings">Units, language, theme</a>
+    <a href="#accuracy">How it is computed</a><a href="#faq">Tips and FAQ</a>
+  </div>
+  <div lang="es">
+    <a href="#what">Qué hace</a><a href="#start">Inicio rápido</a><a href="#screen">La pantalla</a><a href="#rotation">Giro</a>
+    <a href="#outline">Contorno base</a><a href="#features">Figuras interiores</a><a href="#constraints">Restricciones</a><a href="#finishing">Acabado</a>
+    <a href="#results">Resultados</a><a href="#drawing">Dibujo y medidas</a><a href="#files">Archivos: JSON y DXF</a><a href="#settings">Unidades, idioma, tema</a>
+    <a href="#accuracy">Cómo se calcula</a><a href="#faq">Consejos y preguntas</a>
+  </div>
+</nav>
+
+<article>
+<!-- ===================== ENGLISH ===================== -->
+<div lang="en">
+<h2 id="what">What it does</h2>
+<p class="lead">A part turns about a pivot between two angles. Around it there are walls, lids, pins or a housing it must not touch. The app works out the largest shape the part can have so that, at <b>every</b> angle of the turn, nothing of it enters a forbidden zone.</p>
+<img class="shot" src="help-screenshot.jpg" alt="The app with the example loaded" />
+<p>You describe the part (its base outline and its internal features such as bores or pockets), the rotation, and the surroundings (the constraints). The app trims the outline, tells you which internal features get cut, measures distances, and exports the result to DXF.</p>
+
+<h2 id="start">Quick start</h2>
+<ol>
+  <li>Press <b>Example</b>. A latch lever in a housing is loaded.</li>
+  <li>Move the <b>Angle</b> slider or press <b>▶</b> to watch the part turn. The blue shape always stays clear of the red zones.</li>
+  <li>Change any number in the left panel; the result updates as you type.</li>
+  <li>Press <b>New</b> to start from a plain circle, or <b>Import DXF…</b> to start from your own drawing.</li>
+  <li>When you are done, <b>Save…</b> the case (JSON) and <b>Export DXF…</b> the shape.</li>
+</ol>
+
+<h2 id="screen">The screen</h2>
+<p>The <b>left panel</b> holds the inputs, in blocks (Rotation, Base outline, Internal features, Constraints, Finishing) and the results. Click a block's header, or the arrow on its right, to hide or show it; the app remembers which blocks you closed.</p>
+<p>The <b>drawing</b> on the right shows the part, the constraints and the result. The toolbar above it has the angle slider and the display options. The <b>status bar</b> below shows the coordinates under the mouse.</p>
+<p>Clicking a card in the panel highlights that item in the drawing. Clicking a row of the feature table selects it and jumps to the angle where it comes closest to a constraint.</p>
+
+<h2 id="rotation">Rotation</h2>
+<p><b>Pivot X / Y</b>: the point the part turns about. It does not need to be the centre of the outline. <b>Start / End angle</b>: the range of the turn in degrees, positive counter-clockwise. All the geometry is described with the part at 0°.</p>
+
+<h2 id="outline">Base outline</h2>
+<p>The shape of the part before trimming: circle, rectangle, rounded rectangle or polygon (with optional arcs). Choose <b>None</b> to have no outline at all: the result is then the largest shape that fits between the constraints. If the constraints do not enclose the part on all sides, the app warns that the result is unbounded.</p>
+
+<h2 id="features">Internal features</h2>
+<p>Bores, windows, pockets, magnets… anything inside the part that must not be cut. Each one is a circle, rectangle, rounded rectangle or polygon, with a name. If the trimming reaches a feature, it is drawn in red and the results say which constraint cuts it.</p>
+<p>Polygons are typed one vertex per line as <code>x; y</code>, optionally with a third value, the <i>bulge</i> of the segment to the next vertex, to make it an arc: <code>tan(arc angle / 4)</code>, positive counter-clockwise (the DXF convention). For example <code>1</code> is a half circle.</p>
+<pre>0; 0
+20; 0; 1
+20; 10
+0; 10</pre>
+<p>Buttons on each card: <b>⧉</b> duplicate, <b>✕</b> delete. Changing the type keeps the position and size as far as possible.</p>
+
+<h2 id="constraints">Constraints</h2>
+<p>The surroundings, fixed in space while the part turns. Each one marks a forbidden zone (hatched red):</p>
+<ul>
+  <li><b>Line (two points)</b> or <b>Line (point + angle)</b>: an infinite straight wall. The forbidden side is chosen looking from the first point towards the second (or along the angle). <b>⇄</b> flips it.</li>
+  <li><b>Circle, rectangle, rounded rectangle, polygon</b>: a closed shape, forbidden <b>inside</b> (an obstacle such as a pin) or <b>outside</b> (a container such as a housing or a bore the part turns in).</li>
+</ul>
+<p><b>Available area corner radius</b> (below the list): the free space that all constraints leave together can have rounded corners, for example the inner corners of a machined housing, or where two walls meet. The material this adds is drawn hatched. It also closes gaps narrower than twice the radius, as a cutter of that radius would.</p>
+
+<h2 id="finishing">Finishing</h2>
+<ul>
+  <li><b>Clearance to constraints</b>: the minimum gap the part keeps to every constraint during the whole turn. The reserved band is drawn with a softer dotted pattern, so you can see the part touching it as it turns.</li>
+  <li><b>Rounding radius</b>: rounds every convex corner of the resulting part. It only removes material, so the part still respects every constraint. Concave corners stay sharp: rounding them would push material into a forbidden zone.</li>
+</ul>
+<p>0 turns either option off.</p>
+
+<h2 id="results">Results</h2>
+<p>The <b>Result</b> block shows the original area, the area of the required shape and how much was removed, plus warnings (cut features, nothing fits, unbounded). The feature table lists, for each feature:</p>
+<table>
+  <tr><th>Column</th><th>Meaning</th></tr>
+  <tr><td>Status</td><td>OK, or Cut and by what (a constraint, the outline, the rounding).</td></tr>
+  <tr><td>To edge</td><td>Minimum distance from the feature to the edge of the required shape: the wall thickness left.</td></tr>
+  <tr><td>Min. clearance</td><td>Minimum distance to any constraint over the whole turn, and the angle where it happens. Negative means it would collide.</td></tr>
+</table>
+
+<h2 id="drawing">Drawing and measuring</h2>
+<ul>
+  <li><b>View</b>: <i>World</i> keeps the constraints fixed and turns the part; <i>Piece</i> keeps the part fixed and turns the surroundings the other way.</li>
+  <li><b>Original outline</b>, <b>Removed area</b>, <b>Sweep</b> (the part at several angles) and <b>Dimensions</b> (distances from features to the edge) can be switched on and off.</li>
+  <li>Drag to pan, use the mouse wheel to zoom, double-click or <b>Fit</b> to see everything.</li>
+  <li><b>📏 Measure</b> (key <kbd>M</kbd>): click two points to measure. The cursor snaps to vertices, centres and edges. <kbd>Esc</kbd> cancels. Measurements are listed under <i>Manual measurements</i>.</li>
+</ul>
+<p>Legend: <span class="sw" style="background:#2457c5"></span>required shape, <span class="sw" style="background:#e6781e99"></span>removed area, <span class="sw" style="background:#c62828"></span>constraints (hatched = forbidden), <span class="sw" style="background:#c6282866"></span>clearance (dotted), red features = cut.</p>
+
+<h2 id="files">Files: JSON and DXF</h2>
+<h3>Save / Open</h3>
+<p>The whole case is saved as a JSON file. The app also keeps the last case in the browser, so it is still there next time. Values in the JSON are always in millimetres, whatever display unit you use. The <i>JSON (advanced)</i> box at the bottom of the panel lets you edit it directly.</p>
+<h3>Import DXF</h3>
+<p>Reads text (ASCII) DXF with circles, lines, arcs and polylines, and joins touching lines and arcs into closed outlines. Circles, rectangles and rounded rectangles are recognised; anything else becomes a polygon with exact arcs. In the import window you choose, for each closed outline, whether it is the base outline, a feature, or a constraint (forbidden inside or outside), and whether to replace or add to the current features. Units come from the file and can be corrected.</p>
+<h3>Export DXF</h3>
+<p>Saves the result as an R12 DXF that any CAD program opens, in the current display unit, with the part at 0°. The result is rebuilt with true arcs and straight lines, accurate to about 0.002 mm. Layers: <code>RESULT</code>, <code>FEATURES</code>, <code>OUTLINE</code>, <code>CONSTRAINTS</code>, <code>PIVOT</code>.</p>
+
+<h2 id="settings">Units, language, theme</h2>
+<p>At the top of the panel: <b>mm / in</b> changes the display unit everywhere (fields, results, grid, DXF export). <b>EN / ES</b> changes the language. The moon / sun button switches dark and light mode. All three are remembered.</p>
+
+<h2 id="accuracy">How it is computed</h2>
+<p>For each constraint the app computes the region the part may occupy over the whole turn: for lines analytically, for shapes by sweeping every edge of the constraint around the pivot. The result is the base outline intersected with all those regions. Curves are approximated by polygons with a tolerance of 0.001 mm, always on the safe side: allowed regions are slightly under-estimated and forbidden ones slightly over-estimated, so the result never enters a forbidden zone because of rounding.</p>
+
+<h2 id="faq">Tips and FAQ</h2>
+<ul>
+  <li><b>A feature touching the outline is not "cut".</b> Tangent contact is tolerated; a real overlap of more than a few thousandths of a millimetre is reported.</li>
+  <li><b>Why does a corner stay sharp with a rounding radius?</b> It is concave; filling it would collide.</li>
+  <li><b>The part looks deformed while turning.</b> It is not: only its position changes. Different sides come close to the walls at different angles, which can fool the eye.</li>
+  <li><b>Nothing fits.</b> Check the forbidden sides (⇄), the rotation range, and the clearance.</li>
+</ul>
+</div>
+
+<!-- ===================== ESPAÑOL ===================== -->
+<div lang="es">
+<h2 id="what">Qué hace</h2>
+<p class="lead">Una pieza gira alrededor de un pivote entre dos ángulos. A su alrededor hay paredes, tapas, pasadores o una carcasa que no puede tocar. La app calcula la forma más grande que puede tener la pieza para que, en <b>todos</b> los ángulos del giro, nada de ella entre en una zona prohibida.</p>
+<img class="shot" src="help-screenshot.jpg" alt="La app con el ejemplo cargado" />
+<p>Describes la pieza (su contorno base y sus figuras interiores, como taladros o bolsillos), el giro y el entorno (las restricciones). La app recorta el contorno, te dice qué figuras quedan cortadas, mide distancias y exporta el resultado a DXF.</p>
+
+<h2 id="start">Inicio rápido</h2>
+<ol>
+  <li>Pulsa <b>Ejemplo</b>. Se carga una palanca de cierre dentro de una carcasa.</li>
+  <li>Mueve el control <b>Ángulo</b> o pulsa <b>▶</b> para ver girar la pieza. La forma azul nunca entra en las zonas rojas.</li>
+  <li>Cambia cualquier número del panel izquierdo; el resultado se actualiza mientras escribes.</li>
+  <li>Pulsa <b>Nuevo</b> para empezar con un círculo, o <b>Importar DXF…</b> para partir de tu propio dibujo.</li>
+  <li>Al terminar, <b>Guardar…</b> el caso (JSON) y <b>Exportar DXF…</b> la forma.</li>
+</ol>
+
+<h2 id="screen">La pantalla</h2>
+<p>El <b>panel izquierdo</b> tiene los datos, en bloques (Giro, Contorno base, Figuras interiores, Restricciones, Acabado), y los resultados. Pulsa la cabecera de un bloque, o la flecha de su derecha, para ocultarlo o mostrarlo; la app recuerda qué bloques has cerrado.</p>
+<p>El <b>dibujo</b> de la derecha muestra la pieza, las restricciones y el resultado. La barra de encima tiene el control de ángulo y las opciones de visualización. La <b>barra de estado</b> de abajo muestra las coordenadas bajo el ratón.</p>
+<p>Al pulsar una tarjeta del panel se resalta ese elemento en el dibujo. Al pulsar una fila de la tabla de figuras, se selecciona y el dibujo salta al ángulo en que más se acerca a una restricción.</p>
+
+<h2 id="rotation">Giro</h2>
+<p><b>Pivote X / Y</b>: el punto alrededor del que gira la pieza; no tiene por qué ser el centro del contorno. <b>Ángulo inicial / final</b>: el recorrido en grados, positivo antihorario. Toda la geometría se describe con la pieza a 0°.</p>
+
+<h2 id="outline">Contorno base</h2>
+<p>La forma de la pieza antes de recortarla: círculo, rectángulo, rectángulo redondeado o polígono (con arcos opcionales). Elige <b>Ninguno (lo más grande que quepa)</b> para no tener contorno: el resultado es entonces la forma más grande que cabe entre las restricciones. Si las restricciones no encierran la pieza por todos lados, la app avisa de que el resultado no está acotado.</p>
+
+<h2 id="features">Figuras interiores</h2>
+<p>Taladros, ventanas, bolsillos, imanes… todo lo que hay dentro de la pieza y no debe cortarse. Cada una es un círculo, rectángulo, rectángulo redondeado o polígono, con nombre. Si el recorte alcanza una figura, se dibuja en rojo y los resultados dicen qué restricción la corta.</p>
+<p>Los polígonos se escriben con un vértice por línea, <code>x; y</code>, y opcionalmente un tercer valor, el <i>bulge</i> del tramo hasta el siguiente vértice, para que sea un arco: <code>tan(ángulo del arco / 4)</code>, positivo antihorario (como en DXF). Por ejemplo, <code>1</code> es media circunferencia.</p>
+<pre>0; 0
+20; 0; 1
+20; 10
+0; 10</pre>
+<p>Botones de cada tarjeta: <b>⧉</b> duplicar, <b>✕</b> borrar. Al cambiar el tipo se conservan la posición y el tamaño en lo posible.</p>
+
+<h2 id="constraints">Restricciones</h2>
+<p>El entorno, fijo mientras la pieza gira. Cada restricción marca una zona prohibida (rayada en rojo):</p>
+<ul>
+  <li><b>Recta (dos puntos)</b> o <b>Recta (punto + ángulo)</b>: una pared recta infinita. El lado prohibido se elige mirando del primer punto al segundo (o en la dirección del ángulo). <b>⇄</b> lo invierte.</li>
+  <li><b>Círculo, rectángulo, rectángulo redondeado, polígono</b>: una forma cerrada, prohibida <b>dentro</b> (un obstáculo, como un pasador) o <b>fuera</b> (un contenedor, como una carcasa o un alojamiento en el que gira la pieza).</li>
+</ul>
+<p><b>Radio del área disponible</b> (bajo la lista): el hueco que dejan todas las restricciones juntas puede tener las esquinas redondeadas, por ejemplo las esquinas interiores de una carcasa mecanizada o donde se juntan dos paredes. El material que añade se dibuja rayado. También cierra los pasos más estrechos que el doble del radio, como haría una fresa de ese radio.</p>
+
+<h2 id="finishing">Acabado</h2>
+<ul>
+  <li><b>Holgura a las restricciones</b>: la separación mínima que la pieza mantiene con todas las restricciones durante todo el giro. La franja reservada se dibuja con un punteado más suave, para que veas cómo la pieza la toca al girar.</li>
+  <li><b>Radio de redondeo</b>: redondea todos los vértices convexos de la pieza resultante. Solo quita material, así que la pieza sigue respetando las restricciones. Los vértices cóncavos quedan vivos: redondearlos metería material en una zona prohibida.</li>
+</ul>
+<p>Con 0 se desactivan.</p>
+
+<h2 id="results">Resultados</h2>
+<p>El bloque <b>Resultado</b> muestra el área original, el área de la forma necesaria y cuánto se ha quitado, además de los avisos (figuras cortadas, no cabe nada, sin acotar). La tabla de figuras indica, para cada una:</p>
+<table>
+  <tr><th>Columna</th><th>Significado</th></tr>
+  <tr><td>Estado</td><td>OK, o Cortada y por qué (una restricción, el contorno, el redondeo).</td></tr>
+  <tr><td>Al borde</td><td>Distancia mínima de la figura al borde de la forma necesaria: el espesor de pared que queda.</td></tr>
+  <tr><td>Holgura mín.</td><td>Distancia mínima a cualquier restricción durante todo el giro, y el ángulo en que ocurre. Negativa significa que chocaría.</td></tr>
+</table>
+
+<h2 id="drawing">Dibujo y medidas</h2>
+<ul>
+  <li><b>Vista</b>: <i>Mundo</i> deja fijas las restricciones y gira la pieza; <i>Pieza</i> deja fija la pieza y gira el entorno al revés.</li>
+  <li><b>Contorno original</b>, <b>Zona eliminada</b>, <b>Barrido</b> (la pieza en varios ángulos) y <b>Cotas</b> (distancias de las figuras al borde) se pueden activar y desactivar.</li>
+  <li>Arrastra para desplazar, usa la rueda del ratón para el zoom y haz doble clic o pulsa <b>Encuadrar</b> para verlo todo.</li>
+  <li><b>📏 Medir</b> (tecla <kbd>M</kbd>): pulsa dos puntos para medir. El cursor se ajusta a vértices, centros y bordes. <kbd>Esc</kbd> cancela. Las medidas se listan en <i>Medidas manuales</i>.</li>
+</ul>
+<p>Leyenda: <span class="sw" style="background:#2457c5"></span>forma necesaria, <span class="sw" style="background:#e6781e99"></span>zona eliminada, <span class="sw" style="background:#c62828"></span>restricciones (rayado = prohibido), <span class="sw" style="background:#c6282866"></span>holgura (punteado), figuras en rojo = cortadas.</p>
+
+<h2 id="files">Archivos: JSON y DXF</h2>
+<h3>Guardar / Abrir</h3>
+<p>El caso completo se guarda en un archivo JSON. La app también guarda el último caso en el navegador, así que sigue ahí la próxima vez. Los valores del JSON están siempre en milímetros, uses la unidad que uses en pantalla. El cuadro <i>JSON (avanzado)</i>, al final del panel, permite editarlo directamente.</p>
+<h3>Importar DXF</h3>
+<p>Lee DXF de texto (ASCII) con círculos, líneas, arcos y polilíneas, y une las líneas y arcos que se tocan en contornos cerrados. Reconoce círculos, rectángulos y rectángulos redondeados; lo demás se convierte en polígono con arcos exactos. En la ventana de importación eliges, para cada contorno cerrado, si es el contorno base, una figura o una restricción (prohibida dentro o fuera), y si sustituye o se añade a las figuras actuales. Las unidades se toman del archivo y se pueden corregir.</p>
+<h3>Exportar DXF</h3>
+<p>Guarda el resultado como DXF R12, que abre cualquier programa de CAD, en la unidad que tengas elegida y con la pieza a 0°. El resultado se reconstruye con arcos y rectas reales, con una precisión de unos 0,002 mm. Capas: <code>RESULT</code>, <code>FEATURES</code>, <code>OUTLINE</code>, <code>CONSTRAINTS</code>, <code>PIVOT</code>.</p>
+
+<h2 id="settings">Unidades, idioma, tema</h2>
+<p>Arriba del panel: <b>mm / in</b> cambia la unidad en toda la app (campos, resultados, cuadrícula, exportación DXF). <b>EN / ES</b> cambia el idioma. El botón de luna / sol cambia entre modo oscuro y claro. Las tres opciones se recuerdan.</p>
+
+<h2 id="accuracy">Cómo se calcula</h2>
+<p>Para cada restricción, la app calcula la región que puede ocupar la pieza durante todo el giro: para las rectas de forma analítica, y para las formas barriendo cada borde de la restricción alrededor del pivote. El resultado es el contorno base intersecado con todas esas regiones. Las curvas se aproximan con polígonos con una tolerancia de 0,001 mm, siempre del lado seguro: las regiones permitidas se subestiman y las prohibidas se sobrestiman un poco, de modo que el redondeo numérico nunca mete la pieza en una zona prohibida.</p>
+
+<h2 id="faq">Consejos y preguntas</h2>
+<ul>
+  <li><b>Una figura que toca el contorno no cuenta como "cortada".</b> Se tolera el contacto tangente; un solape real de más de unas milésimas de milímetro sí se avisa.</li>
+  <li><b>¿Por qué queda un vértice vivo con radio de redondeo?</b> Es cóncavo; rellenarlo chocaría.</li>
+  <li><b>Parece que la pieza se deforma al girar.</b> No lo hace: solo cambia de posición. Distintos lados se acercan a las paredes en distintos ángulos, y eso engaña al ojo.</li>
+  <li><b>No cabe nada.</b> Revisa los lados prohibidos (⇄), el recorrido del giro y la holgura.</li>
+</ul>
+</div>
+  <p class="foot">© 2026 Luis Jiménez · <a href="LICENSE.txt"><span lang="en">MIT licence: free to use, modify and share, also commercially, keeping the author notice.</span><span lang="es">Licencia MIT: uso, modificación y distribución libres, también comercial, manteniendo la mención al autor.</span></a> · <a href="https://github.com/luisjimenezg/rotation-envelope"><span lang="en">Source code on GitHub</span><span lang="es">Código fuente en GitHub</span></a></p>
+</article>
+</div>
+<script>
+  // the app is index.html when published and envolvente.html in the local folder
+  (function () {
+    var back = document.getElementById('back');
+    if (location.protocol === 'file:') back.href = 'envolvente.html';
+    document.getElementById('lang').onclick = function () {
+      var l = document.documentElement.dataset.lang === 'es' ? 'en' : 'es';
+      document.documentElement.dataset.lang = l; document.documentElement.lang = l;
+      try { localStorage.setItem('rotation-envelope:lang', l); } catch (e) {}
+      history.replaceState(null, '', '#' + l);
+    };
+    document.getElementById('theme').onclick = function () {
+      var t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      document.documentElement.dataset.theme = t;
+      try { localStorage.setItem('rotation-envelope:theme', t); } catch (e) {}
+    };
+  })();
+</script>
+</body>
+</html>

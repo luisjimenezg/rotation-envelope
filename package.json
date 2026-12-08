@@ -1,0 +1,29 @@
+{
+  "name": "rotation-envelope",
+  "version": "1.0.0",
+  "description": "Rotation envelope: the largest 2D shape a part can have to turn about a pivot without entering forbidden zones.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build && node -e \"const f=require('fs');f.copyFileSync('dist/index.html','envolvente.html');f.copyFileSync('dist/help.html','help.html');f.copyFileSync('dist/help-screenshot.jpg','help-screenshot.jpg')\"",
+    "test": "vitest run"
+  },
+  "keywords": [],
+  "author": "Luis Jiménez",
+  "license": "MIT",
+  "devDependencies": {
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1",
+    "vite-plugin-singlefile": "^2.3.4",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "clipper2-ts": "^3.0.0",
+    "polygon-clipping": "^0.15.7"
+  },
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/luisjimenezg/rotation-envelope.git"
+  },
+  "homepage": "https://rotation-envelope.pages.dev"
+}

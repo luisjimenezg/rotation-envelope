@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rotation envelope · Will your part turn without hitting anything?</title>
+  <meta name="description" content="A small, single-purpose tool: it trims a 2D part to the largest shape that can turn about a pivot without hitting its surroundings. Clearance, rounded corners, DXF in and out, mm or inches. Free and open source." />
+  <meta name="author" content="Luis Jiménez" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Rotation envelope · Will your part turn without hitting anything?" />
+  <meta property="og:description" content="A small, single-purpose tool: it trims a 2D part to the largest shape that can turn about a pivot without hitting its surroundings. Clearance, rounded corners, DXF in and out. Free and open source." />
+  <meta property="og:image" content="https://rotation-envelope.pages.dev/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:url" content="https://rotation-envelope.pages.dev/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <aside id="panel">
+    <header class="brand">
+      <svg class="logo" viewBox="0 0 32 32" width="30" height="30" aria-hidden="true">
+        <circle cx="16" cy="16" r="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="3 3" opacity=".55"/>
+        <path d="M16 16 L27 11 A12 12 0 0 1 25 24 Z" fill="currentColor" opacity=".22"/>
+        <path d="M9 9h10l5 6v8H9z" fill="currentColor" opacity=".85" transform="rotate(-12 16 16)"/>
+        <circle cx="16" cy="16" r="2" fill="var(--bg-panel)"/>
+      </svg>
+      <div class="titles">
+        <h1 data-i18n="appTitle"></h1>
+        <div class="tagline" data-i18n="tagline"></div>
+      </div>
+    </header>
+    <div class="settings">
+      <label data-i18n-title="units"><select id="units"><option value="mm">mm</option><option value="in">in</option></select></label>
+      <label data-i18n-title="language"><select id="lang"><option value="en">EN</option><option value="es">ES</option></select></label>
+      <button id="theme" class="icon" type="button"></button>
+      <a id="helpLink" class="btn" href="help.html" target="_blank" rel="noopener" data-i18n-title="helpTitle"><span aria-hidden="true">?</span> <span data-i18n="helpLink"></span></a>
+    </div>
+    <div class="actions">
+      <div class="group"><button id="new" data-i18n="new"></button><button id="example" data-i18n="example"></button></div>
+      <div class="group"><button id="open" data-i18n="open"></button><button id="save" data-i18n="save"></button></div>
+      <div class="group"><button id="dxf" data-i18n="importDxf" data-i18n-title="importDxfTitle"></button><button id="dxfOut" data-i18n="exportDxf" data-i18n-title="exportDxfTitle"></button></div>
+      <input type="file" id="file" accept=".json,application/json" hidden />
+      <input type="file" id="dxfFile" accept=".dxf" hidden />
+    </div>
+    <div id="error" class="error" hidden></div>
+    <div id="editor"></div>
+    <section id="resultBlk">
+      <h2 data-i18n="result"></h2>
+      <div class="blk-body"><div id="summary"></div><table id="features"></table></div>
+    </section>
+    <section id="manualBlk">
+      <h2 data-i18n="manualMeasures"></h2>
+      <div class="blk-body"><div id="manual"></div></div>
+    </section>
+    <details id="jsonBox">
+      <summary data-i18n="jsonAdvanced"></summary>
+      <textarea id="json" spellcheck="false"></textarea>
+      <div class="row wrap"><button id="apply" class="primary" data-i18n="applyJson"></button><span class="hint">Ctrl+Enter</span></div>
+      <div class="help" data-i18n-html="help"></div>
+    </details>
+    <footer class="credit">© 2026 Luis Jiménez · <a href="LICENSE.txt" target="_blank" rel="noopener" data-i18n="licence"></a> · <a href="help.html" target="_blank" rel="noopener" data-i18n="helpLink"></a> · <a href="https://github.com/luisjimenezg/rotation-envelope" target="_blank" rel="noopener">GitHub</a></footer>
+  </aside>
+  <main>
+    <div id="toolbar">
+      <button id="play" data-i18n-title="play">▶</button>
+      <label class="slider"><span data-i18n="angle"></span> <input type="range" id="angle" step="0.1" /> <output id="angleOut"></output></label>
+      <label data-i18n-title="viewTitle"><span data-i18n="view"></span>
+        <select id="view"><option value="world" data-i18n="viewWorld"></option><option value="piece" data-i18n="viewPiece"></option></select>
+      </label>
+      <label><input type="checkbox" id="showOriginal" checked /> <span data-i18n="showOriginal"></span></label>
+      <label><input type="checkbox" id="showRemoved" checked /> <span data-i18n="showRemoved"></span></label>
+      <label><input type="checkbox" id="showSweep" /> <span data-i18n="showSweep"></span></label>
+      <label data-i18n-title="showDimsTitle"><input type="checkbox" id="showDims" checked /> <span data-i18n="showDims"></span></label>
+      <button id="measure" data-i18n="measure" data-i18n-title="measureTitle"></button>
+      <button id="fit" data-i18n="fit" data-i18n-title="fitTitle"></button>
+    </div>
+    <div id="stage"><canvas id="canvas"></canvas></div>
+    <div id="status"></div>
+  </main>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
