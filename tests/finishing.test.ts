@@ -114,6 +114,30 @@ describe('rounded available area', () => {
   });
 });
 
+describe('rounded available area with obstacles inside the housing', () => {
+  const mk = (fr?: number, pins = true): Scenario => ({ pivot: { x: 0, y: 0 }, angles: { start: -10, end: 50 },
+    outline: { type: 'circle', cx: 0, cy: 0, r: 36 }, features: [],
+    constraints: [
+      { kind: 'shape', name: 'Housing', shape: { type: 'rect', cx: 0, cy: 0, w: 300, h: 120 }, forbid: 'outside' },
+      ...(pins ? [{ kind: 'shape' as const, name: 'Pin', shape: { type: 'circle' as const, cx: 7, cy: -33, r: 2 }, forbid: 'inside' as const }] : []),
+      { kind: 'shape', name: 'Block', shape: { type: 'rect', cx: 100, cy: -60, w: 20, h: 20 }, forbid: 'inside' },
+    ], freeRadius: fr });
+  it('a pin closer to a wall than 2·radius fills nothing between them (not a corner)', () => {
+    const a = compute(mk(15)), b = compute(mk());
+    // nothing added around the pin: every added piece is far from it
+    for (const poly of a.freeCorners) for (const [x, y] of poly[0]) expect(Math.hypot(x - 7, y + 33)).toBeGreaterThan(30);
+    // the housing corners are far from the piece, so the rounding does not change it
+    expect(Math.abs(a.shapeArea - b.shapeArea)).toBeLessThan(0.1); // polygonal vs analytic sweep of the pin
+    expect(a.shapeArea).toBeLessThan(compute(mk(undefined, false)).shapeArea - 10);
+  });
+  it('corners where an obstacle meets the wall are still rounded', () => {
+    const a = compute(mk(5));
+    // 4 housing corners + 2 where the block sticks out of the floor
+    expect(a.freeCorners.length).toBe(6);
+    expect(a.freeCorners.filter((poly) => poly[0].every(([x, y]) => Math.abs(x - 100) < 16 && y < -45)).length).toBe(2);
+  });
+});
+
 function inside(g: import('../src/geometry').MultiPolygon, [x, y]: Pair): boolean {
   let ins = false;
   for (const poly of g) poly.forEach((ring) => {
