@@ -551,7 +551,7 @@ export function compute(s: Scenario): Result {
   let freeAllowed: MultiPolygon | null = null;
   if (fr > 0 && s.constraints.length && shape.length) {
     const free = freeSpace(s, bound / 2, tol);
-    const rounded = free.length ? pc.intersection(pc.offset(pc.offset(free, -fr, tol), fr, tol), free) : [];
+    const rounded = roundFree(free, fr, bound, tol);
     const Lb = bound / 2 * 0.999; // leave out the rounded corners of the working box
     // keep real fillets only: no pieces at the working box, no slivers from discretisation
     const thick = (poly: Polygon) => {
@@ -621,6 +621,31 @@ export function freeSpace(s: Scenario, L: number, tol = DEFAULT_TOL): MultiPolyg
     else free = pc.intersection(free, [[shapeToRing(c.shape, tol, 'inner')]]);
   }
   return free;
+}
+
+/**
+ * Free space with its corners rounded with radius r. Each boundary ring is opened on its own (an outer
+ * ring as the region it encloses, a hole as the plane minus the obstacle) and the results are intersected.
+ * A plain opening of the whole free space would also fill every gap narrower than 2r between two separate
+ * boundaries (an inner pin near a wall gets a cusp under it and a bump on the wall), which is not a rounded
+ * corner. Corners formed where two constraints meet are on one ring, so they are still rounded.
+ */
+export function roundFree(free: MultiPolygon, r: number, bound: number, tol = DEFAULT_TOL): MultiPolygon {
+  if (!free.length) return [];
+  const open = (g: MultiPolygon) => pc.offset(pc.offset(g, -r, tol), r, tol);
+  let xs: number[] = [], ys: number[] = [];
+  for (const poly of free) for (const [x, y] of poly[0]) { xs.push(x); ys.push(y); }
+  const m = 2 * r + bound; // a box well beyond the free space, so its own corners stay far away
+  const box: Ring = close([[Math.min(...xs) - m, Math.min(...ys) - m], [Math.max(...xs) + m, Math.min(...ys) - m],
+    [Math.max(...xs) + m, Math.max(...ys) + m], [Math.min(...xs) - m, Math.max(...ys) + m]]);
+  xs = ys = [];
+  let fills: MultiPolygon = [];
+  for (const poly of free) poly.forEach((ring, i) => {
+    const region: MultiPolygon = i === 0 ? [[ring]] : [[box, ring]];
+    const f = pc.difference(region, open(region));
+    if (f.length) fills = fills.length ? pc.union([...fills, ...f]) : f;
+  });
+  return fills.length ? pc.difference(free, fills) : free;
 }
 
 /**

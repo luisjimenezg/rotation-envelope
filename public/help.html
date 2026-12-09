@@ -127,7 +127,7 @@
   <li><b>Line (two points)</b> or <b>Line (point + angle)</b>: an infinite straight wall. The forbidden side is chosen looking from the first point towards the second (or along the angle). <b>⇄</b> flips it.</li>
   <li><b>Circle, rectangle, rounded rectangle, polygon</b>: a closed shape, forbidden <b>inside</b> (an obstacle such as a pin) or <b>outside</b> (a container such as a housing or a bore the part turns in).</li>
 </ul>
-<p><b>Available area corner radius</b> (below the list): the free space that all constraints leave together can have rounded corners, for example the inner corners of a machined housing, or where two walls meet. The material this adds is drawn hatched. It also closes gaps narrower than twice the radius, as a cutter of that radius would.</p>
+<p><b>Available area corner radius</b> (below the list): the free space that all constraints leave together can have rounded corners, for example the inner corners of a machined housing, or where two walls meet. The material this adds is drawn hatched. Each wall or obstacle outline is rounded on its own: a notch narrower than twice the radius in one outline is closed, as a cutter of that radius would leave it, but the gap between two separate pieces (for example a pin near a wall) is left open.</p>
 
 <h2 id="finishing">Finishing</h2>
 <ul>
@@ -219,7 +219,7 @@
   <li><b>Recta (dos puntos)</b> o <b>Recta (punto + ángulo)</b>: una pared recta infinita. El lado prohibido se elige mirando del primer punto al segundo (o en la dirección del ángulo). <b>⇄</b> lo invierte.</li>
   <li><b>Círculo, rectángulo, rectángulo redondeado, polígono</b>: una forma cerrada, prohibida <b>dentro</b> (un obstáculo, como un pasador) o <b>fuera</b> (un contenedor, como una carcasa o un alojamiento en el que gira la pieza).</li>
 </ul>
-<p><b>Radio del área disponible</b> (bajo la lista): el hueco que dejan todas las restricciones juntas puede tener las esquinas redondeadas, por ejemplo las esquinas interiores de una carcasa mecanizada o donde se juntan dos paredes. El material que añade se dibuja rayado. También cierra los pasos más estrechos que el doble del radio, como haría una fresa de ese radio.</p>
+<p><b>Radio del área disponible</b> (bajo la lista): el hueco que dejan todas las restricciones juntas puede tener las esquinas redondeadas, por ejemplo las esquinas interiores de una carcasa mecanizada o donde se juntan dos paredes. El material que añade se dibuja rayado. Cada contorno de pared u obstáculo se redondea por separado: una entalla más estrecha que el doble del radio dentro de un mismo contorno se cierra, como la dejaría una fresa de ese radio, pero el paso entre dos piezas separadas (por ejemplo un pasador cerca de una pared) queda abierto.</p>
 
 <h2 id="finishing">Acabado</h2>
 <ul>
